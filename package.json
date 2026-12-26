@@ -86,6 +86,7 @@
     "test:integration": "vitest run --project integration",
     "test:ws": "vitest run --project websocket",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts",
+    "test:contract": "tsx scripts/checkContract.ts",
     "test:load": "tsx scripts/loadTest.ts",
     "lint": "eslint .",
     "typecheck": "tsc -p server/tsconfig.json && tsc -p client/tsconfig.json"

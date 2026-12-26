@@ -11,7 +11,6 @@ import type { EventBus } from './eventBus.js';
 
 const MAX_BATCH = 20;
 const MAX_CONCURRENT_BATCHES = 2;
-const ACTIVE_WAIT_MS = 6_000;
 const IDLE_WAIT_MS = 40_000;
 const CLAIM_MS = 30_000;
 const MAX_ATTEMPTS = 4;
@@ -52,17 +51,18 @@ export class CommentaryService {
       ai: AiClient;
       bus: EventBus;
       hasViewers: () => boolean;
+      activeWaitMs: number;
       generateWhenIdle: boolean;
     },
   ) {}
 
   async tick(): Promise<void> {
-    const { ai, hasViewers, generateWhenIdle } = this.options;
+    const { ai, hasViewers, activeWaitMs, generateWhenIdle } = this.options;
     if (!ai.isConfigured || Date.now() < this.pausedUntil) return;
     if (this.activeBatches.size >= MAX_CONCURRENT_BATCHES) return;
     if (!hasViewers() && !generateWhenIdle) return;
 
-    const jobs = await this.claimBatch(hasViewers() ? ACTIVE_WAIT_MS : IDLE_WAIT_MS);
+    const jobs = await this.claimBatch(hasViewers() ? activeWaitMs : IDLE_WAIT_MS);
     if (jobs.length === 0) return;
     const batch = this.processBatch(jobs)
       .catch((error) => logger.error({ err: error }, 'Commentary batch failed'))

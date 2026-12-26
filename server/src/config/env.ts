@@ -35,6 +35,10 @@ export const envSchema = z
       emptyToUndefined,
       z.coerce.number().int().min(0).default(12000),
     ),
+    AI_COMMENTARY_WAIT_MS: z.preprocess(
+      emptyToUndefined,
+      z.coerce.number().int().min(1000).max(60_000).default(6000),
+    ),
     AI_IDLE_COMMENTARY: z.preprocess(
       emptyToUndefined,
       z.enum(['true', 'false']).default('true').transform((value) => value === 'true'),

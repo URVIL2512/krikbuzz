@@ -68,6 +68,7 @@ export async function startServer(
     ai,
     bus,
     hasViewers: () => hub.clientCount > 0,
+    activeWaitMs: env.AI_COMMENTARY_WAIT_MS,
     generateWhenIdle: env.AI_IDLE_COMMENTARY,
   });
 
