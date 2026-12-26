@@ -97,6 +97,7 @@ export async function startServer(
     askService: new AskService(ai),
     chatService: new ChatService(limiter, new ModerationService(ai), bus),
     isProduction: env.NODE_ENV === 'production',
+    trustProxyHops: env.TRUST_PROXY_HOPS,
   });
 
   const server = createHttpServer(app);

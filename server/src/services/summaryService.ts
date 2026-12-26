@@ -12,10 +12,11 @@ import type { EventBus } from './eventBus.js';
 
 const MAX_ATTEMPTS = 3;
 const RETRY_MS = 5_000;
+const MAX_TEXT_LENGTH = 500;
 
 const responseSchema = z.object({
-  summary: z.string().min(20).max(500),
-  highlights: z.array(z.string().min(5).max(160)).length(3),
+  summary: z.string(),
+  highlights: z.array(z.string()).length(3),
 });
 
 const SYSTEM_PROMPT = `You summarise one completed innings of a simulated T20 cricket match.
@@ -77,10 +78,11 @@ export class SummaryService {
         timeoutMs: 15_000,
         maxOutputTokens: 500,
       });
-      const isGrounded = [result.summary, ...result.highlights].every((text) =>
-        containsOnlyKnownNumbers(text, facts),
+      const isValid = [result.summary, ...result.highlights].every(
+        (text) =>
+          text.length >= 5 && text.length <= MAX_TEXT_LENGTH && containsOnlyKnownNumbers(text, facts),
       );
-      if (!isGrounded) throw new Error('The summary contained unverified numbers');
+      if (!isValid) throw new Error('The summary failed fact checking');
       await this.finish(job, result, 'ai');
     } catch (error) {
       logger.warn({ err: error, cycle, innings }, 'Innings summary attempt failed');

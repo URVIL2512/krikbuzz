@@ -1,16 +1,19 @@
+import type { Duplex } from 'node:stream';
+import { setImmediate as nextTurn } from 'node:timers/promises';
 import { WebSocket } from 'ws';
 import type { BallEvent, ServerEvent } from '../../../shared/types.js';
 import { logger } from '../utils/logger.js';
+import { type BallReader, ReplayReader } from './replayReader.js';
 
 const MAX_REPLAY_BUFFER = 500;
 const SLOW_CLIENT_BYTES = 4 * 1024 * 1024;
 const REPLAY_PAUSE_BYTES = 512 * 1024;
+const REPLAY_BURST = 100;
 const HEARTBEAT_MS = 30_000;
-
-export type BallReader = (since: number, until: number) => AsyncIterable<BallEvent>;
 
 interface HubClient {
   socket: WebSocket;
+  connection: Duplex;
   lastSeq: number;
   isLive: boolean;
   isAlive: boolean;
@@ -20,12 +23,14 @@ interface HubClient {
 export class MatchHub {
   private readonly clients = new Set<HubClient>();
   private readonly heartbeat: NodeJS.Timeout;
+  private readonly replayReader: ReplayReader;
   private syncing: Promise<void> | null = null;
 
   constructor(
     private latestSeq: number,
     private readonly readBalls: BallReader,
   ) {
+    this.replayReader = new ReplayReader(readBalls);
     this.heartbeat = setInterval(() => this.checkConnections(), HEARTBEAT_MS);
     this.heartbeat.unref();
   }
@@ -38,9 +43,10 @@ export class MatchHub {
     return this.latestSeq;
   }
 
-  addClient(socket: WebSocket, since: number | null): void {
+  addClient(socket: WebSocket, connection: Duplex, since: number | null): void {
     const client: HubClient = {
       socket,
+      connection,
       lastSeq: Math.min(since ?? this.latestSeq, this.latestSeq),
       isLive: false,
       isAlive: true,
@@ -115,15 +121,7 @@ export class MatchHub {
   private async replay(client: HubClient): Promise<void> {
     while (client.socket.readyState === WebSocket.OPEN) {
       const highWaterMark = this.latestSeq;
-      if (client.lastSeq < highWaterMark) {
-        for await (const ball of this.readBalls(client.lastSeq, highWaterMark)) {
-          if (client.socket.readyState !== WebSocket.OPEN) return;
-          client.socket.send(JSON.stringify(ball));
-          client.lastSeq = ball.seq;
-          await this.waitForSocket(client.socket);
-        }
-        if (client.lastSeq < highWaterMark) throw new Error('Replay found a gap in the history');
-      }
+      await this.sendStoredBalls(client, highWaterMark);
 
       const buffered = client.buffer;
       client.buffer = [];
@@ -136,6 +134,21 @@ export class MatchHub {
       if (client.lastSeq === this.latestSeq) {
         client.isLive = true;
         return;
+      }
+    }
+  }
+
+  private async sendStoredBalls(client: HubClient, until: number): Promise<void> {
+    for await (const payloads of this.replayReader.read(client.lastSeq, until)) {
+      for (let start = 0; start < payloads.length; start += REPLAY_BURST) {
+        if (client.socket.readyState !== WebSocket.OPEN) return;
+        const burst = payloads.slice(start, start + REPLAY_BURST);
+        client.connection.cork();
+        for (const payload of burst) client.socket.send(payload);
+        client.connection.uncork();
+        client.lastSeq += burst.length;
+        await this.waitForSocket(client.socket);
+        await nextTurn();
       }
     }
   }

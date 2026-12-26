@@ -21,6 +21,7 @@ export interface AppServices extends MatchRouteServices {
   hub: MatchHub;
   pushService: PushService;
   isProduction: boolean;
+  trustProxyHops: number;
 }
 
 function serveClient(app: Express): void {
@@ -38,7 +39,7 @@ function serveClient(app: Express): void {
 export function createApp(services: AppServices): Express {
   const { ai, hub, authService, limiter, pushService, simulator, isProduction } = services;
   const app = express();
-  app.set('trust proxy', isProduction ? 1 : false);
+  app.set('trust proxy', services.trustProxyHops);
 
   app.use(
     helmet({
@@ -80,8 +81,9 @@ export function createApp(services: AppServices): Express {
   app.use('/api/matches', createMatchRoutes(services));
   app.use('/api/push', createPushRoutes(pushService, limiter));
 
-  app.get('/api/admin/metrics', requireAuth(authService), requireAdmin, async (_request, response) => {
+  app.get('/api/admin/metrics', requireAuth(authService), requireAdmin, async (request, response) => {
     response.json({
+      requestIp: request.ip,
       uptimeSeconds: Math.round(process.uptime()),
       memoryMb: Math.round(process.memoryUsage().rss / 1024 / 1024),
       databaseConnected: mongoose.connection.readyState === 1,

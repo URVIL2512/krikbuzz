@@ -1,6 +1,8 @@
-import { once } from 'node:events';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { type Request, Router } from 'express';
 import { z } from 'zod';
+import type { BallEvent } from '../../../shared/types.js';
 import { OVERS_PER_INNINGS, PREDICTION_BUCKETS } from '../cricket/rules.js';
 import { toMatchListItem } from '../cricket/snapshot.js';
 import { currentUser, requireAdmin, requireAuth } from '../middleware/auth.js';
@@ -20,6 +22,7 @@ import { parseInput } from '../utils/validate.js';
 
 const RECENT_BALLS = 60;
 const MINUTE = 60_000;
+const STREAM_CHUNK_LENGTH = 64 * 1024;
 
 const wholeNumber = z.string().regex(/^\d{1,15}$/, 'Use a whole number of 0 or more');
 const sinceSchema = z.object({ since: wholeNumber.default('0').transform(Number) });
@@ -51,6 +54,20 @@ const askSchema = z.object({
     .max(300, 'Questions can contain at most 300 characters'),
 });
 const simulateSchema = z.object({ balls: z.number().int().min(1).max(6).default(1) });
+
+async function* streamBallsAsJson(balls: AsyncIterable<BallEvent>): AsyncGenerator<string> {
+  let chunk = '{"balls":[';
+  let separator = '';
+  for await (const ball of balls) {
+    chunk += separator + JSON.stringify(ball);
+    separator = ',';
+    if (chunk.length > STREAM_CHUNK_LENGTH) {
+      yield chunk;
+      chunk = '';
+    }
+  }
+  yield `${chunk}]}`;
+}
 
 function readMatchId(request: Request): string {
   return String(request.params.id);
@@ -87,17 +104,12 @@ export function createMatchRoutes(services: MatchRouteServices): Router {
   router.get('/:id/balls', async (request, response) => {
     const { since } = parseInput(sinceSchema, request.query);
     const { matchId, seq } = await getMatch(readMatchId(request));
-    response.type('json').write('{"balls":[');
-    let separator = '';
-    for await (const ball of readBalls(matchId, since, seq)) {
-      if (response.destroyed) return;
-      const hasRoom = response.write(separator + JSON.stringify(ball));
-      separator = ',';
-      if (!hasRoom) {
-        await Promise.race([once(response, 'drain'), once(response, 'close')]);
-      }
+    response.type('json');
+    try {
+      await pipeline(Readable.from(streamBallsAsJson(readBalls(matchId, since, seq))), response);
+    } catch (error) {
+      if (!response.destroyed) throw error;
     }
-    response.end(']}');
   });
 
   router.get('/:id/feed', async (request, response) => {

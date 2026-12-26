@@ -3,7 +3,6 @@ import type {
   BatterLine,
   BowlerLine,
   InningsCard,
-  InningsNumber,
   MatchSnapshot,
   TeamCode,
 } from '../../../shared/types.js';
@@ -49,7 +48,7 @@ export interface MatchQuery {
   intent: Intent;
   player: string | null;
   team: TeamCode | null;
-  innings: InningsNumber | null;
+  innings: number | null;
   over: number | null;
 }
 

@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events';
+import type { Duplex } from 'node:stream';
 import type { WebSocket } from 'ws';
 import { describe, expect, it, vi } from 'vitest';
 import type { BallEvent } from '../../shared/types.js';
@@ -14,6 +15,8 @@ class FakeSocket extends EventEmitter {
   close = vi.fn();
   terminate = vi.fn();
   ping = vi.fn();
+  cork = vi.fn();
+  uncork = vi.fn();
 }
 
 function createHub(latest: number) {
@@ -37,7 +40,7 @@ function createHub(latest: number) {
 
 const join = (hub: MatchHub, since: number | null) => {
   const socket = new FakeSocket();
-  hub.addClient(socket as unknown as WebSocket, since);
+  hub.addClient(socket as unknown as WebSocket, socket as unknown as Duplex, since);
   return socket;
 };
 const range = (first: number, last: number) =>

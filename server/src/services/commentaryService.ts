@@ -19,7 +19,7 @@ const QUOTA_PAUSE_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 12_000;
 
 export const commentarySchema = z.object({
-  lines: z.array(z.object({ seq: z.number().int(), text: z.string() })),
+  lines: z.array(z.object({ seq: z.number(), text: z.string() })),
 });
 
 export const COMMENTARY_PROMPT = `You write live cricket commentary for a simulated match.

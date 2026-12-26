@@ -13,7 +13,7 @@ const querySchema = z.object({
   intent: z.enum(INTENTS),
   player: z.string().nullable(),
   team: z.enum(['IND', 'AUS']).nullable(),
-  innings: z.union([z.literal(1), z.literal(2)]).nullable(),
+  innings: z.number().int().min(1).max(2).nullable(),
   over: z.number().int().min(1).max(20).nullable(),
 });
 

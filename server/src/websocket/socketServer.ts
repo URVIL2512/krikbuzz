@@ -31,7 +31,7 @@ export function attachSocketServer(server: Server, hubs: Map<string, MatchHub>):
       return rejectUpgrade(socket, '503 Service Unavailable');
     }
     sockets.handleUpgrade(request, socket, head, (webSocket) => {
-      hub.addClient(webSocket, since === null ? null : Number(since));
+      hub.addClient(webSocket, socket, since === null ? null : Number(since));
     });
   });
 
