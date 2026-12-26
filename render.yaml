@@ -2,7 +2,7 @@ services:
   - type: web
     name: krikbuzz-live
     runtime: docker
-    plan: starter
+    plan: 0.5c-512mb
     region: singapore
     numInstances: 1
     healthCheckPath: /api/health
@@ -12,7 +12,7 @@ services:
       - key: TRUST_PROXY_HOPS
         value: "1"
       - key: SIMULATION_INTERVAL_MS
-        value: "2000"
+        value: "2200"
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: AI_IDLE_COMMENTARY
