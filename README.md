@@ -134,7 +134,7 @@ socket.onmessage = ({ data }) => {
 - Voice input depends on the browser. Chrome, Edge and Safari support it; Firefox does not.
 - On iPhone, push notifications work only after the app is added to the home screen.
 - There is one match, with id `demo`.
-- Ball history is never deleted, so storage grows by about 12 to 15 MB a day.
+- Ball history is never deleted, so storage grows by roughly 11 to 15 MB a day.
 
 ## Future improvements
 
