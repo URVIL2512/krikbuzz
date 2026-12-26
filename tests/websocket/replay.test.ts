@@ -1,6 +1,6 @@
 import type { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import type { RunningServer } from '../../server/src/createServer.js';
+import type { RunningServer } from '../../backend/src/createServer.js';
 import { startDatabase, startTestServer } from '../helpers/server.js';
 import { FeedClient, isConsecutive } from './client.js';
 

@@ -2,10 +2,10 @@ import type { MongoMemoryReplSet } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { MatchSnapshot, PredictionTarget, ServerEvent } from '../../shared/types.js';
-import type { RunningServer } from '../../server/src/createServer.js';
-import { LeaderboardModel } from '../../server/src/models/LeaderboardEntry.js';
-import { MatchModel } from '../../server/src/models/Match.js';
-import { PredictionModel } from '../../server/src/models/Prediction.js';
+import type { RunningServer } from '../../backend/src/createServer.js';
+import { LeaderboardModel } from '../../backend/src/models/LeaderboardEntry.js';
+import { MatchModel } from '../../backend/src/models/Match.js';
+import { PredictionModel } from '../../backend/src/models/Prediction.js';
 import {
   createUser,
   RANDOM,

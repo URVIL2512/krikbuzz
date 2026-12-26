@@ -1,17 +1,17 @@
 import mongoose from 'mongoose';
-import { AiClient, createProvider } from '../server/src/ai/aiClient.js';
-import { isCommentaryGrounded } from '../server/src/ai/grounding.js';
-import { loadEnv } from '../server/src/config/env.js';
-import type { Delivery } from '../server/src/models/Delivery.js';
+import { AiClient, createProvider } from '../backend/src/ai/aiClient.js';
+import { isCommentaryGrounded } from '../backend/src/ai/grounding.js';
+import { loadEnv } from '../backend/src/config/env.js';
+import type { Delivery } from '../backend/src/models/Delivery.js';
 import {
   COMMENTARY_PROMPT,
   commentarySchema,
   describeForAi,
-} from '../server/src/services/commentaryService.js';
-import { AskService } from '../server/src/services/askService.js';
-import { toBallEvent } from '../server/src/services/deliveryStore.js';
-import { ensureDemoMatch } from '../server/src/services/matchService.js';
-import { ModerationService } from '../server/src/services/moderationService.js';
+} from '../backend/src/services/commentaryService.js';
+import { AskService } from '../backend/src/services/askService.js';
+import { toBallEvent } from '../backend/src/services/deliveryStore.js';
+import { ensureDemoMatch } from '../backend/src/services/matchService.js';
+import { ModerationService } from '../backend/src/services/moderationService.js';
 
 const env = loadEnv();
 const provider = createProvider(env);

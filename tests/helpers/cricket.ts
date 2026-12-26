@@ -1,5 +1,5 @@
-import { applyDelivery, createMatch, prepareNextDelivery } from '../../server/src/cricket/engine.js';
-import type { AppliedDelivery, MatchState, Outcome } from '../../server/src/cricket/types.js';
+import { applyDelivery, createMatch, prepareNextDelivery } from '../../backend/src/cricket/engine.js';
+import type { AppliedDelivery, MatchState, Outcome } from '../../backend/src/cricket/types.js';
 
 export const fixedRandom = () => 0;
 

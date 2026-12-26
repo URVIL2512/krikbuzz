@@ -4,13 +4,13 @@ Open the files as you read. If you can explain the seven files below, you can an
 
 | File | Why it matters |
 | --- | --- |
-| `server/src/createServer.ts` | Shows how everything is connected |
-| `server/src/cricket/engine.ts` | `applyDelivery` holds the cricket rules |
-| `server/src/services/simulatorService.ts` | `playBall` and `commit` |
-| `server/src/websocket/matchHub.ts` | `broadcastBall` and `replay` |
-| `server/src/services/predictionService.ts` | `submitPrediction` |
-| `server/src/services/commentaryService.ts` | AI queue |
-| `server/src/services/askService.ts` | Grounded answers |
+| `backend/src/createServer.ts` | Shows how everything is connected |
+| `backend/src/cricket/engine.ts` | `applyDelivery` holds the cricket rules |
+| `backend/src/services/simulatorService.ts` | `playBall` and `commit` |
+| `backend/src/websocket/matchHub.ts` | `broadcastBall` and `replay` |
+| `backend/src/services/predictionService.ts` | `submitPrediction` |
+| `backend/src/services/commentaryService.ts` | AI queue |
+| `backend/src/services/askService.ts` | Grounded answers |
 
 ## Two-minute introduction
 

@@ -11,8 +11,8 @@ WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
-COPY --from=build /app/server/dist ./server/dist
-COPY --from=build /app/client/dist ./client/dist
+COPY --from=build /app/backend/dist ./backend/dist
+COPY --from=build /app/frontend/dist ./frontend/dist
 USER node
 EXPOSE 5000
-CMD ["node", "server/dist/server/src/server.js"]
+CMD ["node", "backend/dist/backend/src/server.js"]

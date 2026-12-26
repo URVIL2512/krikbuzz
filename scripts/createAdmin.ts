@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { UserModel } from '../server/src/models/User.js';
+import { UserModel } from '../backend/src/models/User.js';
 
 const email = process.argv[2]?.trim().toLowerCase();
 const uri = process.env.MONGODB_URI;

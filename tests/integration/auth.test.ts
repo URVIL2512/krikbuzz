@@ -2,8 +2,8 @@ import jwt from 'jsonwebtoken';
 import type { MongoMemoryReplSet } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RunningServer } from '../../server/src/createServer.js';
-import { UserModel } from '../../server/src/models/User.js';
+import type { RunningServer } from '../../backend/src/createServer.js';
+import { UserModel } from '../../backend/src/models/User.js';
 import {
   createUser,
   PASSWORD,

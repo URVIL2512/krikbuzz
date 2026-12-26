@@ -3,7 +3,7 @@ import type { Duplex } from 'node:stream';
 import type { WebSocket } from 'ws';
 import { describe, expect, it, vi } from 'vitest';
 import type { BallEvent } from '../../shared/types.js';
-import { MatchHub } from '../../server/src/websocket/matchHub.js';
+import { MatchHub } from '../../backend/src/websocket/matchHub.js';
 
 const ball = (seq: number) => ({ type: 'ball', seq, matchId: 'demo' }) as BallEvent;
 

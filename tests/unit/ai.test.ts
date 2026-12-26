@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { containsOnlyKnownNumbers, isCommentaryGrounded } from '../../server/src/ai/grounding.js';
-import { containsObviousAbuse } from '../../server/src/services/moderationService.js';
-import { matchKeywords } from '../../server/src/services/askService.js';
-import { isTrustedPushEndpoint } from '../../server/src/services/pushService.js';
-import { describeDelivery } from '../../server/src/cricket/commentary.js';
-import { toBallEvent } from '../../server/src/services/deliveryStore.js';
-import type { Delivery } from '../../server/src/models/Delivery.js';
+import { containsOnlyKnownNumbers, isCommentaryGrounded } from '../../backend/src/ai/grounding.js';
+import { containsObviousAbuse } from '../../backend/src/services/moderationService.js';
+import { matchKeywords } from '../../backend/src/services/askService.js';
+import { isTrustedPushEndpoint } from '../../backend/src/services/pushService.js';
+import { describeDelivery } from '../../backend/src/cricket/commentary.js';
+import { toBallEvent } from '../../backend/src/services/deliveryStore.js';
+import type { Delivery } from '../../backend/src/models/Delivery.js';
 
 const base: Delivery = {
   matchId: 'demo', seq: 7, cycle: 1, innings: 1, battingTeam: 'IND', over: 2, ball: 1,

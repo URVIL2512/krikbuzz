@@ -14,7 +14,7 @@ import { createPushRoutes } from './routes/pushRoutes.js';
 import type { PushService } from './services/pushService.js';
 import type { MatchHub } from './websocket/matchHub.js';
 
-const CLIENT_DIRECTORY = path.resolve('client/dist');
+const CLIENT_DIRECTORY = path.resolve('frontend/dist');
 
 export interface AppServices extends MatchRouteServices {
   ai: AiClient;

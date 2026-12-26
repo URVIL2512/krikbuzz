@@ -16,7 +16,7 @@ const socket = (index: number, query = 'matchId=demo') =>
 const lastSeq = (client: FeedClient) => client.seqs.at(-1) ?? 0;
 
 async function startInstance(index: number): Promise<void> {
-  const instance = spawn(process.execPath, ['--import', 'tsx', 'server/src/server.ts'], {
+  const instance = spawn(process.execPath, ['--import', 'tsx', 'backend/src/server.ts'], {
     stdio: 'ignore',
     env: {
       ...process.env,

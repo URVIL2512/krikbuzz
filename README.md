@@ -31,11 +31,23 @@ More: [Ask the Match](docs/screenshots/desktop-ask.png), [light theme](docs/scre
 
 | Part | Tools |
 | --- | --- |
-| Client | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router, Zustand, TanStack Query, Motion, Radix Dialog |
-| Server | Node.js 24, Express 5, native `ws`, Mongoose 9, Zod, JWT, bcrypt, Pino |
+| Frontend | React 19, Vite 8, TypeScript, Tailwind CSS 4, React Router, Zustand, TanStack Query, Motion, Radix Dialog |
+| Backend | Node.js 24, Express 5, native `ws`, Mongoose 9, Zod, JWT, bcrypt, Pino |
 | Data | MongoDB replica set (Atlas), optional Redis |
 | AI | Google Gemini `gemini-3.5-flash-lite`, or any OpenAI-compatible endpoint |
 | Tests | Vitest, Supertest, mongodb-memory-server, Playwright |
+
+## Folders
+
+| Folder | Contents |
+| --- | --- |
+| `frontend/` | React app, service worker and icons |
+| `backend/` | Express API, WebSocket, cricket engine and AI services |
+| `shared/` | TypeScript types used by both |
+| `scripts/` | Setup, load test and contract check |
+| `tests/` | Unit, integration, WebSocket and browser tests |
+
+One `package.json` in the main folder installs and runs everything.
 
 ## Architecture in short
 

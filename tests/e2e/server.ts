@@ -1,6 +1,6 @@
 import { startDatabase } from '../helpers/server.js';
-import { loadEnv } from '../../server/src/config/env.js';
-import { startServer } from '../../server/src/createServer.js';
+import { loadEnv } from '../../backend/src/config/env.js';
+import { startServer } from '../../backend/src/createServer.js';
 
 const database = await startDatabase();
 const app = await startServer(

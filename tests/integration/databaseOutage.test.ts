@@ -3,8 +3,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import type { MongoMemoryReplSet } from 'mongodb-memory-server';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import type { ServerEvent } from '../../shared/types.js';
-import type { RunningServer } from '../../server/src/createServer.js';
-import { DeliveryModel } from '../../server/src/models/Delivery.js';
+import type { RunningServer } from '../../backend/src/createServer.js';
+import { DeliveryModel } from '../../backend/src/models/Delivery.js';
 import { startDatabase, startTestServer } from '../helpers/server.js';
 
 let database: MongoMemoryReplSet;

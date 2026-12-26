@@ -27,7 +27,7 @@ flowchart LR
   Sim --> Push["Browser push services"]
 ```
 
-`server/src/createServer.ts` creates these parts and connects them. There is no framework or dependency container: each class receives what it needs in its constructor, which is also how tests supply a fake AI or fixed random numbers.
+`backend/src/createServer.ts` creates these parts and connects them. There is no framework or dependency container: each class receives what it needs in its constructor, which is also how tests supply a fake AI or fixed random numbers.
 
 ## Client
 

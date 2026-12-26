@@ -4,9 +4,9 @@ import {
   createMatch,
   currentInnings,
   prepareNextDelivery,
-} from '../../server/src/cricket/engine.js';
-import { generateOutcome } from '../../server/src/cricket/outcomes.js';
-import { getPredictionTarget, toInningsCard } from '../../server/src/cricket/snapshot.js';
+} from '../../backend/src/cricket/engine.js';
+import { generateOutcome } from '../../backend/src/cricket/outcomes.js';
+import { getPredictionTarget, toInningsCard } from '../../backend/src/cricket/snapshot.js';
 import {
   bowled,
   chaseAfter,

@@ -1,10 +1,10 @@
 import type { MongoMemoryReplSet } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import type { RunningServer } from '../../server/src/createServer.js';
-import { DeliveryModel } from '../../server/src/models/Delivery.js';
-import { InningsSummaryModel } from '../../server/src/models/InningsSummary.js';
-import { MatchModel } from '../../server/src/models/Match.js';
+import type { RunningServer } from '../../backend/src/createServer.js';
+import { DeliveryModel } from '../../backend/src/models/Delivery.js';
+import { InningsSummaryModel } from '../../backend/src/models/InningsSummary.js';
+import { MatchModel } from '../../backend/src/models/Match.js';
 import { startDatabase, startTestServer } from '../helpers/server.js';
 
 let database: MongoMemoryReplSet;

@@ -6,7 +6,7 @@ import {
   requiredRunRate,
   runRate,
   strikeRate,
-} from '../../server/src/cricket/rules.js';
+} from '../../backend/src/cricket/rules.js';
 
 describe('cricket calculations', () => {
   it('formats overs in base six', () => {

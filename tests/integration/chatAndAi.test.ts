@@ -2,12 +2,12 @@ import type { MongoMemoryReplSet } from 'mongodb-memory-server';
 import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ServerEvent } from '../../shared/types.js';
-import { AiError } from '../../server/src/ai/provider.js';
-import type { RunningServer } from '../../server/src/createServer.js';
-import { ChatMessageModel } from '../../server/src/models/ChatMessage.js';
-import { CommentaryJobModel } from '../../server/src/models/CommentaryJob.js';
-import { DeliveryModel } from '../../server/src/models/Delivery.js';
-import { UNSUPPORTED_ANSWER } from '../../server/src/services/askIntents.js';
+import { AiError } from '../../backend/src/ai/provider.js';
+import type { RunningServer } from '../../backend/src/createServer.js';
+import { ChatMessageModel } from '../../backend/src/models/ChatMessage.js';
+import { CommentaryJobModel } from '../../backend/src/models/CommentaryJob.js';
+import { DeliveryModel } from '../../backend/src/models/Delivery.js';
+import { UNSUPPORTED_ANSWER } from '../../backend/src/services/askIntents.js';
 import {
   createUser,
   FakeAi,

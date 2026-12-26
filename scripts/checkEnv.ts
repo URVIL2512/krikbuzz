@@ -1,4 +1,4 @@
-import { envSchema } from '../server/src/config/env.js';
+import { envSchema } from '../backend/src/config/env.js';
 
 const features: [string, string[]][] = [
   ['Database', ['MONGODB_URI']],

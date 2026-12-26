@@ -1,8 +1,8 @@
 import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import request from 'supertest';
-import type { AiProvider, AiRequest, AiResponse } from '../../server/src/ai/provider.js';
-import { loadEnv } from '../../server/src/config/env.js';
-import { type RunningServer, startServer } from '../../server/src/createServer.js';
+import type { AiProvider, AiRequest, AiResponse } from '../../backend/src/ai/provider.js';
+import { loadEnv } from '../../backend/src/config/env.js';
+import { type RunningServer, startServer } from '../../backend/src/createServer.js';
 
 export const TEST_JWT_SECRET = 'test-secret-that-is-long-enough-for-hs256';
 export const PASSWORD = 'StrongPassword123!';

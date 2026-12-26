@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { BallEvent } from '../../shared/types.js';
-import { ReplayReader } from '../../server/src/websocket/replayReader.js';
+import { ReplayReader } from '../../backend/src/websocket/replayReader.js';
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
