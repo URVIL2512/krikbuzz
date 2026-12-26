@@ -2,6 +2,7 @@ import type { BallEvent } from '../../../shared/types.js';
 
 const CHUNK_SIZE = 500;
 const MAX_CACHED_CHUNKS = 200;
+const CACHE_MS = 15_000;
 
 export type BallReader = (since: number, until: number) => AsyncIterable<BallEvent>;
 
@@ -29,6 +30,7 @@ export class ReplayReader {
     const loading = this.readChunk(start, end);
     this.chunks.set(key, loading);
     loading.catch(() => this.chunks.delete(key));
+    setTimeout(() => this.chunks.delete(key), CACHE_MS).unref();
     if (this.chunks.size > MAX_CACHED_CHUNKS) {
       this.chunks.delete(this.chunks.keys().next().value!);
     }
