@@ -1,0 +1,118 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+@import '@fontsource/barlow-condensed/600.css';
+@import '@fontsource/barlow-condensed/700.css';
+
+:root {
+  --bg: #080f1d;
+  --surface: #101b2d;
+  --raised: #17243a;
+  --line: #24334a;
+  --text: #f8fafc;
+  --muted: #9fb0c7;
+  --accent: #2de6a6;
+  --on-accent: #04150e;
+  --wicket: #fb7185;
+  --wicket-solid: #e11d48;
+  --four: #38bdf8;
+  --six: #b39dfb;
+  --highlight: #fbbf24;
+  --on-ball: #07101d;
+  --hero: #0c1a2c;
+  --pitch: #2de6a6;
+  color-scheme: dark;
+}
+
+:root[data-theme='light'] {
+  --bg: #eef2f6;
+  --surface: #ffffff;
+  --raised: #e6ecf3;
+  --line: #ccd6e2;
+  --text: #0b1728;
+  --muted: #4b5d75;
+  --accent: #067a55;
+  --on-accent: #ffffff;
+  --wicket: #be123c;
+  --wicket-solid: #be123c;
+  --four: #0369a1;
+  --six: #6d3fd1;
+  --highlight: #92500a;
+  --on-ball: #ffffff;
+  --hero: #ffffff;
+  --pitch: #067a55;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-wicket: var(--wicket);
+  --color-wicket-solid: var(--wicket-solid);
+  --color-four: var(--four);
+  --color-six: var(--six);
+  --color-highlight: var(--highlight);
+  --color-on-ball: var(--on-ball);
+  --color-hero: var(--hero);
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-score: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  --breakpoint-xs: 23rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@utility score-text {
+  font-family: var(--font-score);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes live-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.live-dot {
+  animation: live-pulse 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

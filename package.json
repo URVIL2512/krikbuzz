@@ -80,6 +80,7 @@
     "check:env": "tsx --env-file-if-exists=.env scripts/checkEnv.ts",
     "generate:secrets": "tsx scripts/generateSecrets.ts",
     "create:admin": "tsx --env-file-if-exists=.env scripts/createAdmin.ts",
+    "generate:icons": "tsx scripts/generateIcons.ts",
     "smoke:ai": "tsx --env-file-if-exists=.env scripts/smokeAi.ts",
     "test": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
