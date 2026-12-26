@@ -18,28 +18,27 @@ const MAX_ATTEMPTS = 4;
 const QUOTA_PAUSE_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 12_000;
 
-const responseSchema = z.object({
+export const commentarySchema = z.object({
   lines: z.array(z.object({ seq: z.number().int(), text: z.string() })),
 });
 
-const SYSTEM_PROMPT = `You write live cricket commentary for a simulated match.
+export const COMMENTARY_PROMPT = `You write live cricket commentary for a simulated match.
 For every delivery in the input, write exactly one natural line of at most 16 words and return it with the same seq.
 Use the surname of the batter or bowler. For a wicket, name the player who is out and say how.
 State only the event given in the input. For a four say four or boundary, for a six say six, for a wide say wide, for a no-ball say no-ball.
 Never mention shot types, shot direction, fielding positions, delivery type, ball speed, crowd, injuries, records, score or any number that is not the runs of that delivery.
 Vary the wording between lines.`;
 
+const BOUNDARIES: Record<number, string> = { 4: 'four', 6: 'six' };
+
 export function describeForAi(ball: BallEvent) {
   const { seq, batsman: batter, bowler, runs, isWicket, dismissal, extraType } = ball;
+  const runText = `${runs} run${runs === 1 ? '' : 's'}`;
   const event = dismissal
     ? `wicket, ${dismissal.playerOut} out ${dismissal.kind}`
     : extraType
-      ? `${extraType}, ${runs} run${runs === 1 ? '' : 's'}`
-      : runs === 4 || runs === 6
-        ? runs === 4
-          ? 'four'
-          : 'six'
-        : `${runs} run${runs === 1 ? '' : 's'}`;
+      ? `${extraType}, ${runText}`
+      : (BOUNDARIES[runs] ?? runText);
   return { seq, batter, bowler, runs, isWicket, event };
 }
 
@@ -104,9 +103,9 @@ export class CommentaryService {
     try {
       const response = await this.options.ai.generate({
         purpose: 'commentary',
-        system: SYSTEM_PROMPT,
+        system: COMMENTARY_PROMPT,
         input: { deliveries: balls.map(describeForAi) },
-        schema: responseSchema,
+        schema: commentarySchema,
         timeoutMs: REQUEST_TIMEOUT_MS,
         maxOutputTokens: 120 + balls.length * 60,
       });
