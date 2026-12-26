@@ -20,7 +20,26 @@
   --on-ball: #07101d;
   --hero: #0c1a2c;
   --pitch: #2de6a6;
+  --header-height: 3.5rem;
+  --header-offset: calc(var(--header-height) + env(safe-area-inset-top));
+  --nav-height: 4rem;
+  --panel-chrome: 6rem;
   color-scheme: dark;
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --header-height: 4rem;
+  }
+}
+
+@media (max-height: 30rem) and (max-width: 63.99rem) and (orientation: landscape) {
+  :root {
+    --header-height: 2.75rem;
+    --header-offset: 0px;
+    --nav-height: 2.75rem;
+    --panel-chrome: 1.25rem;
+  }
 }
 
 :root[data-theme='light'] {
@@ -61,12 +80,21 @@
   --color-hero: var(--hero);
   --font-sans: 'Manrope Variable', system-ui, sans-serif;
   --font-score: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  --breakpoint-xs: 23rem;
+  --breakpoint-2xs: 19rem;
+  --breakpoint-xs: 22rem;
 }
+
+@custom-variant short (@media (max-height: 30rem) and (max-width: 63.99rem) and (orientation: landscape));
 
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    @media (min-width: 120rem) {
+      font-size: 112.5%;
+    }
+    @media (min-width: 160rem) {
+      font-size: 137.5%;
+    }
   }
   body {
     background: var(--bg);
@@ -74,6 +102,7 @@
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
   }
   button:not(:disabled) {
     cursor: pointer;

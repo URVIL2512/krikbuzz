@@ -16,9 +16,9 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Match sections"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface px-[env(safe-area-inset-left)] pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <div className="mx-auto grid h-16 max-w-xl grid-cols-5">
+      <div className="mx-auto grid h-(--nav-height) max-w-xl grid-cols-5 short:max-w-3xl">
         {ITEMS.map(({ to, label, Icon }) => (
           <NavLink
             key={to}
@@ -26,7 +26,7 @@ export function BottomNav() {
             end
             className={({ isActive }) =>
               cx(
-                'flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold -outline-offset-4',
+                'flex flex-col items-center justify-center gap-1 text-[0.6875rem] font-bold -outline-offset-4 short:flex-row short:gap-2 short:text-xs',
                 isActive ? 'text-accent' : 'text-muted',
               )
             }

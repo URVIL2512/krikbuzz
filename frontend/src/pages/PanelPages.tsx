@@ -8,7 +8,7 @@ function FullHeightPanel({ label, children }: { label: string; children: ReactNo
   return (
     <section
       aria-label={label}
-      className="mx-auto h-[calc(100dvh-13.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-64 max-w-2xl"
+      className="mx-auto h-[calc(100dvh-var(--header-height)-var(--nav-height)-var(--panel-chrome)-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-64 short:min-h-44 max-w-2xl"
     >
       {children}
     </section>

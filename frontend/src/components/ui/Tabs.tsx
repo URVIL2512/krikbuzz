@@ -53,7 +53,7 @@ export function Tabs<T extends string>({
             tabIndex={isActive ? 0 : -1}
             onClick={() => onChange(item.id)}
             className={cx(
-              '-mb-px flex min-h-12 items-center justify-center gap-2 border-b-2 px-3 text-sm font-bold whitespace-nowrap transition -outline-offset-2',
+              '-mb-px flex min-h-12 items-center justify-center gap-2 border-b-2 px-2 text-sm xs:px-3 font-bold whitespace-nowrap transition -outline-offset-2',
               isStretched && 'flex-1',
               isActive
                 ? 'border-accent text-text'

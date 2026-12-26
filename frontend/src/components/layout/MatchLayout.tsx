@@ -4,6 +4,7 @@ import { requestReconnect } from '../../hooks/useMatchFeed';
 import { useIsDesktop } from '../../hooks/useMediaQuery';
 import { LivePage } from '../../pages/LivePage';
 import { useMatchStore } from '../../store/matchStore';
+import { cx } from '../../utils/format';
 import { AuthDialog } from '../auth/AuthDialog';
 import { CompactScore } from '../scoreboard/CompactScore';
 import { Scoreboard } from '../scoreboard/Scoreboard';
@@ -55,7 +56,7 @@ export function MatchLayout() {
   }, [pathname]);
 
   return (
-    <div className="min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0">
+    <div className="min-h-dvh pb-[calc(var(--nav-height)+env(safe-area-inset-bottom))] lg:pb-0">
       <a
         href="#content"
         className="sr-only z-50 rounded-md bg-accent px-4 py-2 font-bold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -65,11 +66,17 @@ export function MatchLayout() {
       <Header />
       <ConnectionBanner />
       {match && (!isLiveView || isHidden) && (
-        <div className={isLiveView ? 'fixed inset-x-0 top-[calc(3.5rem+env(safe-area-inset-top))] z-30 lg:top-16' : 'sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 lg:top-16'}>
+        <div
+          className={cx(
+            'top-(--header-offset) z-30',
+            isLiveView ? 'fixed inset-x-0' : 'sticky',
+            isPanelRoute && 'short:hidden',
+          )}
+        >
           <CompactScore match={match} />
         </div>
       )}
-      <main id="content" className="mx-auto max-w-[88rem] px-3 py-4 sm:px-5 lg:py-6">
+      <main id="content" className="mx-auto max-w-[88rem] px-3 py-4 sm:px-5 lg:py-6 short:py-2">
         <h1 className="sr-only">India vs Australia, simulated T20 live</h1>
         {!match && !missingMatchMessage && <ScoreboardSkeleton />}
         {!match && missingMatchMessage && (

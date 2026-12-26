@@ -10,7 +10,7 @@
 | M4 Predictions | Done | `predictionService.ts`, `settlementService.ts` | `predictions.test.ts`, browser | Verified | Not verified |
 | M5 Fan chat | Done | `chatService.ts`, `moderationService.ts`, `rateLimiter.ts` | `chatAndAi.test.ts`, browser | Verified with real AI | Not verified |
 | M6 AI features | Done | `commentaryService.ts`, `askService.ts`, `askIntents.ts`, `grounding.ts` | `ai.test.ts`, `chatAndAi.test.ts`, `smokeAi.ts` | Verified with real AI | Not verified |
-| M7 Product quality | Done | `frontend/src` | Browser tests, screenshots at 7 widths | Verified in Chromium | Not verified |
+| M7 Product quality | Done | `frontend/src` | Browser tests, screenshots at 14 screen sizes | Verified in Chromium | Not verified |
 | G1 Redis scaling | Done | `eventBus.ts`, `rateLimiter.ts`, `simulatorService.ts` | `twoInstances.test.ts` | Verified with two instances | Not planned |
 | G2 Innings summary | Done | `summaryService.ts`, `summaryFacts.ts` | `summaryAndPush.test.ts` | Verified with real AI | Not verified |
 | B1 Push notifications | Done | `pushService.ts`, `sw.js`, `push.ts` | `summaryAndPush.test.ts` | Server only | Not verified |

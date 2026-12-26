@@ -25,7 +25,7 @@ More: [Ask the Match](docs/screenshots/desktop-ask.png), [light theme](docs/scre
 - AI innings summaries with three highlights
 - Installable app with an offline scorecard, and push notifications for wickets
 - Optional Redis support for several server instances
-- Dark and light themes, layouts from 320 px to 1920 px
+- Dark and light themes, layouts from 280 px phones to 2560 px monitors, including rotated phones
 
 ## Technology
 

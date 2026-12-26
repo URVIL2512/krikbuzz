@@ -183,3 +183,22 @@ test('the page never scrolls sideways', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test('small, rotated and large screens keep every section reachable', async ({ page }) => {
+  const sizes = [[280, 653], [320, 568], [667, 375], [844, 390], [768, 1024], [2560, 1440]];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    await openMatch(page);
+    await expect(page.getByRole('link', { name: 'Leaderboard' }).first()).toBeInViewport();
+    await openSection(page, 'Ask AI', 'Ask AI');
+    const size = `${width}x${height}`;
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, size).toBeLessThanOrEqual(0);
+    if (!isMobile(page)) continue;
+    const input = await page.getByLabel('Your question').boundingBox();
+    const navigation = await page.getByRole('navigation', { name: 'Match sections' }).boundingBox();
+    expect(input!.y + input!.height, size).toBeLessThanOrEqual(navigation!.y);
+  }
+});

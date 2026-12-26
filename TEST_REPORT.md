@@ -4,14 +4,14 @@ All results are from 26 December 2026 on a Windows 11 computer with Node.js 24. 
 
 ## Automated tests
 
-Final full run, finished 10:14 UTC.
+Final full run, finished 10:14 UTC. The browser suite was run again after the later responsive changes.
 
 | Suite | Passed | Covers |
 | --- | --- | --- |
 | Unit | 70 of 70 | Cricket rules, 40 complete simulated matches, scoring, fact checking, abuse filter |
 | Integration | 69 of 69 | Accounts, API, predictions, chat, AI failures, summaries, push, database outage |
 | WebSocket | 15 of 15 | Fan-out, replay, restart, two instances with real Redis |
-| Browser | 16 of 16 | Eight journeys on desktop and mobile Chromium |
+| Browser | 18 of 18 | Nine journeys on desktop and mobile Chromium, including screens from 280 to 2560 px and rotated phones |
 
 TypeScript and ESLint reported no problems. `npm audit --omit=dev` found 0 vulnerabilities. A fresh clone installed with `npm ci`, built, and passed the unit tests.
 
@@ -62,6 +62,7 @@ In that earlier run the server was then killed without warning at ball 31 and re
 | 50 clients requesting a long history froze the server for 17 seconds | Shared reads and small batches; longest pause now 145 ms with 40,000 balls each |
 | `gemini-3.1-flash-lite` stalled on 4 of 12 moderation calls | Changed to `gemini-3.5-flash-lite`, 12 of 12 answered; added one retry |
 | Late AI commentary was missing for clients using cached history | Cache now expires after 15 seconds, with a test |
+| Leaderboard was unreachable on small phones, and Ask was covered on rotated phones | Header and bar sizes adapt to the screen, with a test |
 | "Reconnecting" appeared briefly on normal page loads | Shown only after 2.5 seconds |
 | Scorecard was not available offline until a later update | Saved as soon as the match loads |
 

@@ -86,8 +86,8 @@ export function Header() {
   const { status, setStatus } = usePushStatus();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-bg pt-[env(safe-area-inset-top)]">
-      <div className="mx-auto flex h-14 max-w-[88rem] items-center gap-1 px-3 sm:px-5 lg:h-16">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg short:relative pt-[env(safe-area-inset-top)]">
+      <div className="mx-auto flex h-(--header-height) max-w-[88rem] items-center gap-1 px-2 xs:px-3 sm:px-5">
         <Link to="/" aria-label="Krikbuzz Live, live match" className="rounded-md">
           <Logo />
         </Link>
@@ -118,7 +118,7 @@ export function Header() {
             to="/leaderboard"
             aria-label="Leaderboard"
             title="Leaderboard"
-            className="hidden size-11 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-text xs:inline-flex lg:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-lg text-muted hover:bg-raised hover:text-text lg:hidden"
           >
             <Trophy aria-hidden className="size-5" />
           </Link>
@@ -152,7 +152,7 @@ export function Header() {
                 <UserRound aria-hidden className="size-5" />
               </IconButton>
               <span className="ml-2 hidden sm:block">
-                <Button disabled={!isReady} onClick={() => openDialog('login')}>
+                <Button className="short:min-h-9" disabled={!isReady} onClick={() => openDialog('login')}>
                   Log in
                 </Button>
               </span>

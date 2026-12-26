@@ -15,7 +15,7 @@ export function CompactScore({ match }: { match: MatchSnapshot }) {
         <p className="hidden truncate text-sm font-semibold text-muted sm:block">
           {match.situation}
         </p>
-        <div className="ml-auto flex gap-1 overflow-hidden">
+        <div className="ml-auto flex justify-end gap-1 overflow-hidden">
           {(innings.overHistory.at(-1)?.balls ?? []).slice(-6).map((symbol, index) => (
             <BallChip key={index} symbol={symbol} size="small" />
           ))}

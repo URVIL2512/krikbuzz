@@ -93,7 +93,7 @@ function BattingScore({ innings }: { innings: InningsCard }) {
           <span className="font-semibold text-muted">batting</span>
         </p>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
-          <p className="score-text text-7xl leading-[0.9] font-bold whitespace-nowrap sm:text-8xl lg:text-[7.5rem]">
+          <p className="score-text text-7xl leading-[0.9] font-bold whitespace-nowrap sm:text-8xl lg:text-[7.5rem] short:text-7xl">
             <motion.span
               key={innings.runs}
               initial={{ y: 8 }}
@@ -148,7 +148,7 @@ function BatterCell({ batter }: { batter: BatterLine }) {
   return (
     <div className="min-w-0 flex-1">
       <p className="flex items-center gap-1.5 text-sm font-bold">
-        <span className="truncate">{shortName(batter.name)}</span>
+        <PlayerName name={batter.name} />
         {batter.onStrike && (
           <span className="size-2 shrink-0 rounded-full bg-accent" role="img" aria-label="On strike" />
         )}
@@ -167,6 +167,15 @@ function BatterCell({ batter }: { batter: BatterLine }) {
   );
 }
 
+function PlayerName({ name }: { name: string }) {
+  return (
+    <span className="truncate text-xs xs:text-sm">
+      <span className="sm:hidden">{name.split(' ').at(-1)}</span>
+      <span className="hidden sm:inline">{shortName(name)}</span>
+    </span>
+  );
+}
+
 function CreaseStrip({ innings }: { innings: InningsCard }) {
   const findBatter = (name: string) => innings.batters.find((batter) => batter.name === name);
   const atCrease = [findBatter(innings.striker), findBatter(innings.nonStriker)]
@@ -176,13 +185,15 @@ function CreaseStrip({ innings }: { innings: InningsCard }) {
   const { runs, balls } = innings.currentPartnership;
 
   return (
-    <div className="flex gap-4 sm:gap-6">
+    <div className="flex gap-3 xs:gap-4 sm:gap-6">
       {atCrease.map((batter) => (
         <BatterCell key={batter.name} batter={batter} />
       ))}
       {bowler && (
-        <div className="min-w-0 flex-1 border-l border-line pl-4 sm:pl-6">
-          <p className="truncate text-sm font-bold">{shortName(bowler.name)}</p>
+        <div className="min-w-0 flex-1 border-l border-line pl-3 xs:pl-4 sm:pl-6">
+          <p className="flex text-sm font-bold">
+            <PlayerName name={bowler.name} />
+          </p>
           <p className="score-text text-xl font-semibold">
             {bowler.wickets}/{bowler.runs}
             <span className="ml-1 text-base text-muted">({bowler.overs})</span>
@@ -279,7 +290,7 @@ export function Scoreboard({ match }: { match: MatchSnapshot }) {
           <span className="hidden sm:inline">{match.tossText}</span>
         </div>
 
-        <div className="grid items-end gap-5 md:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)] lg:gap-10">
+        <div className="grid items-end gap-5 md:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)] lg:gap-10 short:grid-cols-[minmax(0,1fr)_15rem]">
           <BattingScore innings={innings} />
           <div className="space-y-3 md:pb-2">
             <OpponentLine match={match} team={innings.bowlingTeam} />

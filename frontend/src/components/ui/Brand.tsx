@@ -29,10 +29,10 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo() {
   return (
-    <span className="flex items-center gap-2.5">
+    <span className="flex items-center gap-2 xs:gap-2.5">
       <LogoMark className="size-8 shrink-0" />
-      <span className="text-[1.0625rem] leading-none font-extrabold tracking-tight whitespace-nowrap">
-        Krikbuzz <span className="text-accent">Live</span>
+      <span className="hidden text-[1.0625rem] leading-none 2xs:inline font-extrabold tracking-tight whitespace-nowrap">
+        Krikbuzz<span className="hidden text-accent xs:inline"> Live</span>
       </span>
     </span>
   );

@@ -72,7 +72,7 @@ export function AssistantPanel() {
   const isWaiting = entries.some((entry) => !entry.answer && !entry.error);
 
   useEffect(() => {
-    list.current?.scrollTo({ top: list.current.scrollHeight });
+    if (entries.length > 0) list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [entries]);
 
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
