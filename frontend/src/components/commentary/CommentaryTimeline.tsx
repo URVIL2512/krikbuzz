@@ -71,6 +71,8 @@ function BallRow({ ball, isNew }: { ball: BallEvent; isNew: boolean }) {
       className={cx(
         'flex min-h-14 gap-3 border-b border-line px-1 py-3 last:border-b-0 sm:gap-4 sm:px-3',
         isWicket && 'bg-wicket-solid/10',
+        ball.batRuns === 4 && 'bg-four/8',
+        ball.batRuns === 6 && 'bg-six/12',
       )}
     >
       <span className="score-text w-9 shrink-0 pt-1.5 text-right text-lg leading-none font-semibold text-muted">

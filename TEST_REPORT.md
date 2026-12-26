@@ -11,7 +11,7 @@ Final full run, finished 10:14 UTC. The browser suite was run again after the la
 | Unit | 70 of 70 | Cricket rules, 40 complete simulated matches, scoring, fact checking, abuse filter |
 | Integration | 69 of 69 | Accounts, API, predictions, chat, AI failures, summaries, push, database outage |
 | WebSocket | 15 of 15 | Fan-out, replay, restart, two instances with real Redis |
-| Browser | 18 of 18 | Nine journeys on desktop and mobile Chromium, including screens from 280 to 2560 px and rotated phones |
+| Browser | 20 of 20 | Ten journeys on desktop and mobile Chromium, including a spoken question with a simulated microphone, screens from 280 to 2560 px and rotated phones |
 
 TypeScript and ESLint reported no problems. `npm audit --omit=dev` found 0 vulnerabilities. A fresh clone installed with `npm ci`, built, and passed the unit tests.
 

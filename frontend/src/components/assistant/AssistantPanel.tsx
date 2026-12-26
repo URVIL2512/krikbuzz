@@ -1,5 +1,6 @@
 import { Mic, SendHorizontal, Sparkles, Square, Trash2, Volume2, VolumeX } from 'lucide-react';
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useRef, useState } from 'react';
+import { useSpeechOutput } from '../../hooks/useSpeechOutput';
 import { useSpeechRecognition } from '../../hooks/useSpeechRecognition';
 import { type AssistantEntry, useAssistantStore } from '../../store/assistantStore';
 import { cx } from '../../utils/format';
@@ -13,15 +14,6 @@ const SUGGESTIONS = [
   'How many runs are required to win?',
   'Summarize the current innings.',
 ];
-
-const canSpeak = 'speechSynthesis' in window;
-
-function speak(text: string): void {
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-IN';
-  window.speechSynthesis.speak(utterance);
-}
 
 function TypingDots() {
   return (
@@ -37,16 +29,39 @@ function TypingDots() {
   );
 }
 
-function Entry({ entry, onRetry }: { entry: AssistantEntry; onRetry: () => void }) {
+interface EntryProps {
+  entry: AssistantEntry;
+  isSpeaking: boolean;
+  onRetry: () => void;
+  onListen: () => void;
+}
+
+function Entry({ entry, isSpeaking, onRetry, onListen }: EntryProps) {
+  const ListenIcon = isSpeaking ? Square : Volume2;
   return (
     <li className="space-y-2">
-      <p className="ml-auto w-fit max-w-[85%] rounded-xl rounded-br-sm bg-raised px-4 py-2.5 text-[0.9375rem]">
+      <p className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-md bg-accent/15 px-4 py-2.5 text-[0.9375rem]">
         {entry.question}
       </p>
       <div className="flex max-w-[92%] gap-3">
         <Sparkles aria-hidden className="mt-1 size-5 shrink-0 text-accent" />
         <div className="min-w-0 text-[0.9375rem] leading-6">
-          {entry.answer && <p>{entry.answer}</p>}
+          {entry.answer && (
+            <>
+              <p>{entry.answer}</p>
+              <button
+                type="button"
+                onClick={onListen}
+                className={cx(
+                  '-ml-2 mt-0.5 inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-xs font-bold transition hover:bg-raised',
+                  isSpeaking ? 'text-accent' : 'text-muted hover:text-text',
+                )}
+              >
+                <ListenIcon aria-hidden className={cx('size-4', isSpeaking && 'live-dot fill-current')} />
+                {isSpeaking ? 'Stop' : 'Listen'}
+              </button>
+            </>
+          )}
           {!entry.answer && !entry.error && <TypingDots />}
           {entry.error && (
             <div>
@@ -63,27 +78,30 @@ function Entry({ entry, onRetry }: { entry: AssistantEntry; onRetry: () => void 
 }
 
 export function AssistantPanel() {
-  const { entries, ask, retry, clear } = useAssistantStore();
+  const { entries, readsAloud, setReadsAloud, ask, retry, clear } = useAssistantStore();
   const [question, setQuestion] = useState('');
-  const [readsAloud, setReadsAloud] = useState(false);
   const list = useRef<HTMLDivElement>(null);
-  const handleSpeech = useCallback((text: string) => setQuestion(text), []);
-  const voice = useSpeechRecognition(handleSpeech);
+  const speech = useSpeechOutput();
+  const voice = useSpeechRecognition({
+    onChange: setQuestion,
+    onFinish: (text) => submit(text, true),
+  });
   const isWaiting = entries.some((entry) => !entry.answer && !entry.error);
 
   useEffect(() => {
     if (entries.length > 0) list.current?.scrollTo({ top: list.current.scrollHeight });
   }, [entries]);
 
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
-
-  async function submit(text: string) {
+  async function submit(text: string, isSpoken = false) {
     const trimmed = text.trim();
     if (trimmed.length < 2 || isWaiting) return;
-    voice.stop();
+    voice.cancel();
+    speech.stop();
     setQuestion('');
-    const answer = await ask(trimmed);
-    if (answer && readsAloud) speak(answer);
+    const result = await ask(trimmed);
+    if (result && (isSpoken || useAssistantStore.getState().readsAloud)) {
+      speech.speak(result.id, result.answer);
+    }
   }
 
   function handleSubmit(event: FormEvent) {
@@ -92,8 +110,30 @@ export function AssistantPanel() {
   }
 
   function toggleReading() {
-    if (readsAloud) window.speechSynthesis.cancel();
     setReadsAloud(!readsAloud);
+    const latest = entries.findLast((entry) => entry.answer);
+    if (readsAloud) speech.stop();
+    else if (latest?.answer) speech.speak(latest.id, latest.answer);
+  }
+
+  function toggleListen({ id, answer }: AssistantEntry) {
+    if (speech.speakingId === id) speech.stop();
+    else if (answer) speech.speak(id, answer);
+  }
+
+  function toggleMicrophone() {
+    if (voice.isListening) {
+      voice.stop();
+      return;
+    }
+    speech.stop();
+    setQuestion('');
+    voice.start();
+  }
+
+  function clearConversation() {
+    speech.stop();
+    clear();
   }
 
   return (
@@ -101,21 +141,21 @@ export function AssistantPanel() {
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-xl font-extrabold">Ask the Match</h2>
         <div className="flex">
-          {canSpeak && (
-            <IconButton
-              label={readsAloud ? 'Stop reading answers aloud' : 'Read answers aloud'}
-              aria-pressed={readsAloud}
-              onClick={toggleReading}
-            >
-              {readsAloud ? (
-                <Volume2 aria-hidden className="size-5 text-accent" />
-              ) : (
-                <VolumeX aria-hidden className="size-5" />
-              )}
-            </IconButton>
-          )}
+          <Button
+            variant="ghost"
+            aria-pressed={readsAloud}
+            onClick={toggleReading}
+            className={cx('px-3', readsAloud && 'text-accent')}
+          >
+            {readsAloud ? (
+              <Volume2 aria-hidden className="size-5" />
+            ) : (
+              <VolumeX aria-hidden className="size-5" />
+            )}
+            Read aloud
+          </Button>
           {entries.length > 0 && (
-            <IconButton label="Clear conversation" onClick={clear}>
+            <IconButton label="Clear conversation" onClick={clearConversation}>
               <Trash2 aria-hidden className="size-5" />
             </IconButton>
           )}
@@ -151,32 +191,50 @@ export function AssistantPanel() {
         ) : (
           <ul className="space-y-5">
             {entries.map((entry) => (
-              <Entry key={entry.id} entry={entry} onRetry={() => retry(entry.id)} />
+              <Entry key={entry.id} entry={entry} isSpeaking={speech.speakingId === entry.id} onRetry={() => retry(entry.id)} onListen={() => toggleListen(entry)} />
             ))}
           </ul>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="pt-3">
+      <form onSubmit={handleSubmit} className="pt-2">
+        {entries.length > 0 && (
+          <div className="no-scrollbar mb-2 flex gap-2 overflow-x-auto">
+            {SUGGESTIONS.map((suggestion) => (
+              <button
+                key={suggestion}
+                type="button"
+                disabled={isWaiting}
+                onClick={() => submit(suggestion)}
+                className="min-h-10 shrink-0 rounded-full border border-line px-3.5 text-xs font-semibold text-muted transition enabled:hover:border-accent enabled:hover:text-text disabled:opacity-50"
+              >
+                {suggestion}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="flex items-center gap-1 rounded-xl border border-line bg-bg p-1 focus-within:border-accent">
-          {voice.isSupported && (
-            <IconButton
-              label={voice.isListening ? 'Stop listening' : 'Ask with your voice'}
-              onClick={voice.isListening ? voice.stop : voice.start}
-              className={cx(voice.isListening && 'bg-wicket-solid text-white hover:bg-wicket-solid hover:text-white')}
-            >
-              {voice.isListening ? (
-                <Square aria-hidden className="size-4 fill-current" />
-              ) : (
-                <Mic aria-hidden className="size-5" />
-              )}
-            </IconButton>
-          )}
+          <IconButton
+            label={voice.isListening ? 'Stop listening' : 'Ask with your voice'}
+            onClick={toggleMicrophone}
+            disabled={isWaiting}
+            className={cx(
+              voice.isListening
+                ? 'live-dot bg-wicket-solid text-white hover:bg-wicket-solid hover:text-white'
+                : 'text-accent',
+            )}
+          >
+            {voice.isListening ? (
+              <Square aria-hidden className="size-4 fill-current" />
+            ) : (
+              <Mic aria-hidden className="size-5" />
+            )}
+          </IconButton>
           <input
             value={question}
             maxLength={300}
             aria-label="Your question"
-            placeholder={voice.isListening ? 'Listening' : 'Ask about this match'}
+            placeholder={voice.isListening ? 'Listening, speak now' : 'Type or tap the mic'}
             onChange={(event) => setQuestion(event.target.value)}
             className="h-11 min-w-0 flex-1 bg-transparent px-2 text-base outline-none placeholder:text-muted"
           />
@@ -190,7 +248,9 @@ export function AssistantPanel() {
           </Button>
         </div>
         <p role="status" className="mt-1.5 min-h-5 text-xs font-semibold text-highlight">
-          {voice.error ?? (voice.isListening ? 'Listening. You can edit the text before asking.' : '')}
+          {voice.error ??
+            speech.error ??
+            (voice.isListening ? 'Your question is sent when you stop speaking.' : '')}
         </p>
       </form>
     </div>

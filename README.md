@@ -143,7 +143,7 @@ socket.onmessage = ({ data }) => {
 
 - Commentary first appears as a factual line and is replaced by the AI line a few seconds later.
 - If the AI provider is down or out of quota, chat posting returns a retryable 503 and commentary stays factual.
-- Voice input depends on the browser. Chrome, Edge and Safari support it; Firefox does not.
+- Voice input depends on the browser. Chrome, Edge and Safari support it; Firefox does not and shows a message instead. Listening to answers works in all of them.
 - On iPhone, push notifications work only after the app is added to the home screen.
 - There is one match, with id `demo`.
 - Ball history is never deleted, so storage grows by roughly 11 to 15 MB a day.

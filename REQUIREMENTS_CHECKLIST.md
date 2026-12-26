@@ -15,7 +15,7 @@
 | G2 Innings summary | Done | `summaryService.ts`, `summaryFacts.ts` | `summaryAndPush.test.ts` | Verified with real AI | Not verified |
 | B1 Push notifications | Done | `pushService.ts`, `sw.js`, `push.ts` | `summaryAndPush.test.ts` | Server only | Not verified |
 | B2 Offline PWA | Done | `sw.js`, `offlineStore.ts`, `manifest.webmanifest` | Browser offline test | Verified in Chromium | Not verified |
-| B3 Voice assistant | Done | `useSpeechRecognition.ts`, `AssistantPanel.tsx` | None automated | Not verified with a microphone | Not verified |
+| B3 Voice assistant | Done | `useSpeechRecognition.ts`, `useSpeechOutput.ts`, `AssistantPanel.tsx` | Browser test with a simulated microphone and speaker | Not verified with a microphone | Not verified |
 
 ## Remaining limitations
 

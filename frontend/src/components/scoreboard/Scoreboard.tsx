@@ -3,9 +3,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useState } from 'react';
 import type { BatterLine, InningsCard, MatchSnapshot, TeamInfo } from '../../../../shared/types';
 import { useMatchStore } from '../../store/matchStore';
-import { cx, plural, shortName } from '../../utils/format';
+import { cx, plural, shortName, surname } from '../../utils/format';
 import { BallChip, EmptyBall } from '../ui/BallChip';
-import { TeamBadge } from '../ui/Brand';
+import { RunsChart } from '../scorecard/RunsChart';
+import { TeamBadge, teamColor } from '../ui/Brand';
 
 const FLASH_MS = 1600;
 
@@ -22,9 +23,11 @@ function PitchBackdrop() {
       <g opacity="0.13" strokeWidth="1.5">
         <ellipse cx="600" cy="160" rx="560" ry="250" />
         <ellipse cx="600" cy="160" rx="300" ry="140" strokeDasharray="6 9" />
-        <path d="M455 118h290v84H455z" fill="var(--pitch)" fillOpacity="0.25" />
+        <g className="xl:hidden">
+          <path d="M455 118h290v84H455z" fill="var(--pitch)" fillOpacity="0.25" />
         <path d="M482 106v108M718 106v108M470 118v84M730 118v84" />
-        <path d="M470 152v16M730 152v16" strokeWidth="5" />
+          <path d="M470 152v16M730 152v16" strokeWidth="5" />
+        </g>
       </g>
     </svg>
   );
@@ -72,7 +75,7 @@ function BoundaryFlash() {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           className={cx(
-            'score-text rounded-md px-3 py-0.5 text-xl font-bold uppercase sm:text-2xl',
+            'score-text rounded-md px-2.5 py-0.5 text-lg leading-6 font-bold uppercase sm:text-xl',
             FLASH_STYLES[flash],
           )}
         >
@@ -88,9 +91,10 @@ function BattingScore({ innings }: { innings: InningsCard }) {
     <div className="flex items-center gap-4 sm:gap-6">
       <TeamBadge code={innings.battingTeam.code} className="w-12 sm:w-16 lg:w-20" />
       <div className="min-w-0">
-        <p className="flex items-center gap-2 text-sm font-bold sm:text-base">
+        <p className="flex min-h-9 items-center gap-2 text-sm font-bold sm:text-base">
           {innings.battingTeam.name}
           <span className="font-semibold text-muted">batting</span>
+          <BoundaryFlash />
         </p>
         <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
           <p className="score-text text-7xl leading-[0.9] font-bold whitespace-nowrap sm:text-8xl lg:text-[7.5rem] short:text-7xl">
@@ -111,7 +115,6 @@ function BattingScore({ innings }: { innings: InningsCard }) {
               {innings.overs}
               <span className="ml-1 text-base text-muted sm:text-lg">/ 20 ov</span>
             </p>
-            <BoundaryFlash />
           </div>
         </div>
       </div>
@@ -170,7 +173,7 @@ function BatterCell({ batter }: { batter: BatterLine }) {
 function PlayerName({ name }: { name: string }) {
   return (
     <span className="truncate text-xs xs:text-sm">
-      <span className="sm:hidden">{name.split(' ').at(-1)}</span>
+      <span className="sm:hidden">{surname(name)}</span>
       <span className="hidden sm:inline">{shortName(name)}</span>
     </span>
   );
@@ -277,6 +280,13 @@ export function Scoreboard({ match }: { match: MatchSnapshot }) {
       aria-label="Match scoreboard"
       className="relative isolate overflow-hidden rounded-2xl border border-line bg-hero"
     >
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-25"
+        style={{
+          background: `radial-gradient(60rem 24rem at 0% 0%, ${teamColor(innings.battingTeam.code)}, transparent 70%)`,
+        }}
+      />
       <PitchBackdrop />
       <div className="relative px-4 pt-4 pb-4 sm:px-7 sm:pt-5 lg:px-9">
         <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-semibold text-muted sm:text-sm">
@@ -290,8 +300,11 @@ export function Scoreboard({ match }: { match: MatchSnapshot }) {
           <span className="hidden sm:inline">{match.tossText}</span>
         </div>
 
-        <div className="grid items-end gap-5 md:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)] lg:gap-10 short:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="grid items-end gap-5 md:grid-cols-[minmax(0,1fr)_minmax(15rem,20rem)] lg:gap-10 xl:grid-cols-[minmax(0,1fr)_20rem_17rem] short:grid-cols-[minmax(0,1fr)_15rem]">
           <BattingScore innings={innings} />
+          <div className="hidden pb-1 xl:block">
+            <RunsChart innings={innings} />
+          </div>
           <div className="space-y-3 md:pb-2">
             <OpponentLine match={match} team={innings.bowlingTeam} />
             <p className="text-base leading-snug font-bold text-highlight sm:text-lg">

@@ -202,3 +202,54 @@ test('small, rotated and large screens keep every section reachable', async ({ p
     expect(input!.y + input!.height, size).toBeLessThanOrEqual(navigation!.y);
   }
 });
+
+test('a spoken question is sent and its answer can be heard and stopped', async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    class FakeRecognition {
+      onresult: ((event: object) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        setTimeout(() => {
+          this.onresult?.({ results: [[{ transcript: 'Who is the top scorer?' }]] });
+          this.onend?.();
+        }, 500);
+      }
+      stop() {}
+      abort() {}
+    }
+    const synthesis = {
+      speaking: false,
+      getVoices: () => [],
+      resume: () => {},
+      cancel: () => {
+        synthesis.speaking = false;
+      },
+      speak: (utterance: SpeechSynthesisUtterance) => {
+        synthesis.speaking = true;
+        spoken.push(utterance.text);
+        utterance.onstart?.(new Event('start') as SpeechSynthesisEvent);
+      },
+    };
+    Object.defineProperty(window, 'webkitSpeechRecognition', { value: FakeRecognition });
+    Object.defineProperty(window, 'SpeechRecognition', { value: FakeRecognition });
+    Object.defineProperty(window, 'speechSynthesis', { value: synthesis });
+    Object.assign(window, { spoken });
+  });
+  const spokenCount = () =>
+    page.evaluate(() => (window as unknown as { spoken: string[] }).spoken.length);
+
+  await openMatch(page);
+  await openSection(page, 'Ask AI', 'Ask AI');
+  await page.getByRole('button', { name: 'Ask with your voice' }).click();
+  await expect(page.getByText('Your question is sent when you stop speaking.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
+  await expect(page.getByLabel('Your question')).toHaveValue('');
+  expect(await spokenCount()).toBe(1);
+
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await page.getByRole('button', { name: 'Listen', exact: true }).click();
+  await expect.poll(spokenCount).toBe(2);
+  await page.getByRole('button', { name: 'Read aloud' }).click();
+  await expect.poll(spokenCount).toBe(3);
+});

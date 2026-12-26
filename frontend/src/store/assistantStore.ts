@@ -10,7 +10,9 @@ export interface AssistantEntry {
 
 interface AssistantState {
   entries: AssistantEntry[];
-  ask: (question: string) => Promise<string | null>;
+  readsAloud: boolean;
+  setReadsAloud: (readsAloud: boolean) => void;
+  ask: (question: string) => Promise<{ id: number; answer: string } | null>;
   retry: (id: number) => Promise<void>;
   clear: () => void;
 }
@@ -36,11 +38,14 @@ export const useAssistantStore = create<AssistantState>((set, get) => {
 
   return {
     entries: [],
-    ask: (question) => {
+    readsAloud: false,
+    setReadsAloud: (readsAloud) => set({ readsAloud }),
+    ask: async (question) => {
       const id = nextId++;
       const entry = { id, question, answer: null, error: null };
       set((state) => ({ entries: [...state.entries, entry].slice(-30) }));
-      return fetchAnswer(id, question);
+      const answer = await fetchAnswer(id, question);
+      return answer ? { id, answer } : null;
     },
     retry: async (id) => {
       const entry = get().entries.find((item) => item.id === id);

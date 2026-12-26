@@ -51,6 +51,13 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
+const AVATAR_COLORS = ['#1d4ed8', '#7c3aed', '#be185d', '#b45309', '#0f766e', '#4338ca'];
+
+function avatarColor(name: string): string {
+  const total = Array.from(name).reduce((sum, letter) => sum + letter.codePointAt(0)!, 0);
+  return AVATAR_COLORS[total % AVATAR_COLORS.length];
+}
+
 export function Avatar({ name, className = 'size-9 text-xs' }: { name: string; className?: string }) {
   const letters = name
     .split(/\s+/)
@@ -60,9 +67,10 @@ export function Avatar({ name, className = 'size-9 text-xs' }: { name: string; c
     <span
       aria-hidden
       className={cx(
-        'inline-flex shrink-0 items-center justify-center rounded-full bg-raised font-extrabold text-accent uppercase',
+        'inline-flex shrink-0 items-center justify-center rounded-full font-extrabold text-white uppercase',
         className,
       )}
+      style={{ backgroundColor: avatarColor(name) }}
     >
       {letters[0]}
       {letters.length > 1 && letters.at(-1)}

@@ -178,7 +178,7 @@ Archive old matches, move the simulator to its own service, send only changes in
 
 **48. How do you test randomness?** The engine receives its random function as a parameter. Tests pass fixed values, for example to force a six.
 
-**49. How does voice input work?** The browser's speech recognition turns speech into text, and the text goes to the same Ask endpoint. The server has no audio code.
+**49. How does voice input work?** The browser's speech recognition turns speech into text, and the text goes to the same Ask endpoint as soon as the user stops speaking. The browser's speech synthesis then reads the answer aloud. The server has no audio code.
 
 **50. Did you use AI to build this?** Answer honestly. Say what the AI tool did and what you checked, then show that you understand the code by changing something small.
 

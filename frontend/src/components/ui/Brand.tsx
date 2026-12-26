@@ -43,6 +43,8 @@ const TEAM_COLORS: Record<TeamCode, [string, string, string]> = {
   AUS: ['#facc15', '#15803d', '#0b1728'],
 };
 
+export const teamColor = (code: TeamCode) => TEAM_COLORS[code][0];
+
 export function TeamBadge({ code, className }: { code: TeamCode; className?: string }) {
   const [base, stripe, text] = TEAM_COLORS[code];
   return (

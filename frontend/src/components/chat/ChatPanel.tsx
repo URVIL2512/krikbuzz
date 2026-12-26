@@ -24,9 +24,14 @@ const EMOJIS = ['🏏', '🔥', '👏', '😮', '😂', '🎉', '💪', '🙏', 
 
 function MessageRow({ message, isMine }: { message: ChatMessageView; isMine: boolean }) {
   return (
-    <li className="flex gap-3 py-2">
+    <li className={cx('flex gap-2.5 py-1.5', isMine && 'flex-row-reverse')}>
       <Avatar name={message.userName} className="size-8 text-[0.6875rem]" />
-      <div className="min-w-0">
+      <div
+        className={cx(
+          'max-w-[82%] min-w-0 rounded-2xl px-3.5 py-2',
+          isMine ? 'rounded-tr-md bg-accent/15' : 'rounded-tl-md bg-raised',
+        )}
+      >
         <p className="flex flex-wrap items-baseline gap-x-2 text-sm">
           <span className={cx('font-bold', isMine && 'text-accent')}>{message.userName}</span>
           <time dateTime={message.createdAt} className="text-xs text-muted">

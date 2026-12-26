@@ -84,7 +84,7 @@ Then check by hand:
 - The site opens on a phone and the score moves without a refresh.
 - Turning on flight mode shows the saved scorecard, and turning it off catches up.
 - **Wicket alerts** can be enabled and a notification arrives.
-- The microphone button works in Ask AI.
+- In Ask AI, the microphone button sends a spoken question and reads the answer aloud, and Listen reads any answer.
 - After a restart from the dashboard, the score continues from the same ball.
 
 As an administrator, open `/api/admin/metrics` and check that `requestIp` is your own public address. If it is not, change `TRUST_PROXY_HOPS`; otherwise all visitors share one rate limit.
