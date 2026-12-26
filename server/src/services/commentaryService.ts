@@ -15,7 +15,7 @@ const IDLE_WAIT_MS = 40_000;
 const CLAIM_MS = 30_000;
 const MAX_ATTEMPTS = 4;
 const QUOTA_PAUSE_MS = 60_000;
-const REQUEST_TIMEOUT_MS = 12_000;
+const REQUEST_TIMEOUT_MS = 8_000;
 
 export const commentarySchema = z.object({
   lines: z.array(z.object({ seq: z.number(), text: z.string() })),

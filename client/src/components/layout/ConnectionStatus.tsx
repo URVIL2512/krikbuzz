@@ -1,7 +1,10 @@
 import { WifiOff } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { requestReconnect } from '../../hooks/useMatchFeed';
 import { type ConnectionStatus as Status, useMatchStore } from '../../store/matchStore';
 import { cx, dateTime } from '../../utils/format';
+
+const RECONNECT_NOTICE_DELAY_MS = 2500;
 
 const LABELS: Record<Status, string> = {
   connecting: 'Connecting',
@@ -31,7 +34,20 @@ export function ConnectionBadge() {
 
 export function ConnectionBanner() {
   const { connection, isSavedCopy, savedAt, match } = useMatchStore();
-  if (connection === 'live' || (connection === 'connecting' && !isSavedCopy)) return null;
+  const [isDelayed, setIsDelayed] = useState(false);
+  const isLive = connection === 'live';
+
+  useEffect(() => {
+    if (isLive) return;
+    const timer = setTimeout(() => setIsDelayed(true), RECONNECT_NOTICE_DELAY_MS);
+    return () => {
+      clearTimeout(timer);
+      setIsDelayed(false);
+    };
+  }, [isLive]);
+
+  if (isLive || (connection === 'connecting' && !isSavedCopy)) return null;
+  if (connection !== 'offline' && !isDelayed) return null;
   const lastUpdate = savedAt ?? (match ? Date.parse(match.updatedAt) : null);
   return (
     <div

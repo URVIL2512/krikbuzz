@@ -27,7 +27,7 @@ export const envSchema = z
       z.enum(['gemini', 'openai-compatible', 'mock']).default('gemini'),
     ),
     GEMINI_API_KEY: optionalText,
-    GEMINI_MODEL: z.preprocess(emptyToUndefined, z.string().default('gemini-3.1-flash-lite')),
+    GEMINI_MODEL: z.preprocess(emptyToUndefined, z.string().default('gemini-3.5-flash-lite')),
     AI_COMPATIBLE_URL: optionalText,
     AI_COMPATIBLE_KEY: optionalText,
     AI_COMPATIBLE_MODEL: optionalText,

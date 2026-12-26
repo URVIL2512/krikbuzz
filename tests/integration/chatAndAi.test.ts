@@ -107,6 +107,18 @@ describe('fan chat', () => {
     expect(events).toEqual([]);
   });
 
+  it('retries a moderation check once when the AI stalls', async () => {
+    const user = await createUser(app);
+    let calls = 0;
+    ai.respond = () => {
+      calls += 1;
+      if (calls === 1) throw new AiError('timeout', 'stalled');
+      return allow();
+    };
+    expect((await say(user, 'Please check this one twice')).status).toBe(201);
+    expect(calls).toBe(2);
+  });
+
   it('allows five messages in ten seconds, rejects the sixth and recovers', async () => {
     const user = await createUser(app);
     for (let count = 1; count <= 5; count += 1) {

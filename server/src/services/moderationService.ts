@@ -4,7 +4,8 @@ import { AiError } from '../ai/provider.js';
 import { HttpError } from '../utils/httpError.js';
 
 const CACHE_SIZE = 500;
-const TIMEOUT_MS = 4_000;
+const TIMEOUT_MS = 3_500;
+const MAX_ATTEMPTS = 2;
 
 const verdictSchema = z.object({
   allowed: z.boolean(),
@@ -85,7 +86,7 @@ export class ModerationService {
     return verdict;
   }
 
-  private async askAi(message: string): Promise<ModerationVerdict> {
+  private async askAi(message: string, attempt = 1): Promise<ModerationVerdict> {
     try {
       const verdict = await this.ai.generate({
         purpose: 'moderation',
@@ -101,6 +102,9 @@ export class ModerationService {
         return { allowed: false, reason: 'abusive_language' };
       }
       if (!(error instanceof AiError)) throw error;
+      if (['timeout', 'failed'].includes(error.code) && attempt < MAX_ATTEMPTS) {
+        return this.askAi(message, attempt + 1);
+      }
       throw new HttpError(
         503,
         'moderation_unavailable',
