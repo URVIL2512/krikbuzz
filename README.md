@@ -51,7 +51,7 @@ One `package.json` in the main folder installs and runs everything.
 
 ## Architecture in short
 
-One Node.js process serves the React app, the REST API and the WebSocket. The simulator saves each ball in a MongoDB transaction and only then broadcasts it. AI commentary is added later, so a slow AI never delays the score. See [ARCHITECTURE.md](ARCHITECTURE.md).
+One Node.js process serves the React app, the REST API and the WebSocket. The simulator saves each ball in a MongoDB transaction and only then broadcasts it. AI commentary is added later, so a slow AI never delays the score.
 
 ## Run it locally
 
@@ -121,7 +121,7 @@ Signup always creates a fan account, even if the request asks for a role. To cre
 
 ## API and WebSocket
 
-[API.md](API.md) lists every endpoint and event. To watch the feed from a terminal:
+To watch the feed from a terminal:
 
 ```bash
 npx wscat -c "ws://localhost:5000/ws?matchId=demo&since=0"
@@ -135,9 +135,9 @@ socket.onmessage = ({ data }) => {
 };
 ```
 
-## Testing and deployment
+## What breaks first at 100,000 fans
 
-[TEST_REPORT.md](TEST_REPORT.md) has the measured results. [DEPLOYMENT.md](DEPLOYMENT.md) has the hosting steps.
+Sending, not storage or the database. Every ball and score update would be written to 100,000 sockets from one CPU thread, and the server also refuses more than 10,000 connections by default. The fix is horizontal: run many WebSocket servers behind a load balancer, set `REDIS_URL` so `EventBus` forwards each ball to every instance, and let any instance replay a reconnecting client from MongoDB. This part already exists and is tested with two instances (`tests/websocket/twoInstances.test.ts`); it has not been load-tested past 50 simulated clients.
 
 ## Known limitations
 
