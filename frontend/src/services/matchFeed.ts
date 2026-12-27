@@ -9,6 +9,7 @@ const SILENCE_LIMIT_MS = 12_000;
 const SNAPSHOT_AFTER_MS = 5 * 60_000;
 const SAVE_EVERY_MS = 10_000;
 const SAVED_BALLS = 60;
+const SCORE_REFRESH_MS = 8_000;
 
 type EventListener = (event: ServerEvent) => void;
 
@@ -21,6 +22,7 @@ export class MatchFeed {
   private socket: WebSocket | null = null;
   private retryTimer: number | undefined;
   private watchdog: number | undefined;
+  private scoreRefresh: number | undefined;
   private attempts = 0;
   private lastMessageAt = 0;
   private lastSavedAt = 0;
@@ -35,6 +37,7 @@ export class MatchFeed {
     window.addEventListener('offline', this.handleOffline);
     document.addEventListener('visibilitychange', this.handleVisibility);
     this.watchdog = window.setInterval(this.checkSilence, 3000);
+    this.scoreRefresh = window.setInterval(this.refreshScoreboard, SCORE_REFRESH_MS);
     this.restoreSavedMatch().finally(() => {
       if (this.isRunning) this.connect();
     });
@@ -46,6 +49,7 @@ export class MatchFeed {
     window.removeEventListener('offline', this.handleOffline);
     document.removeEventListener('visibilitychange', this.handleVisibility);
     window.clearInterval(this.watchdog);
+    window.clearInterval(this.scoreRefresh);
     window.clearTimeout(this.retryTimer);
     this.closeSocket();
   }
@@ -177,5 +181,15 @@ export class MatchFeed {
 
   private checkSilence = (): void => {
     if (this.socket && Date.now() - this.lastMessageAt > SILENCE_LIMIT_MS) this.reconnectNow();
+  };
+
+  // Safety-net poll: the WebSocket push is the primary, sub-second path, but this
+  // periodically re-fetches the match snapshot so the scoreboard self-heals within
+  // one cycle if a push is ever lost for reasons outside the socket's own lifecycle.
+  private refreshScoreboard = (): void => {
+    if (!this.isRunning || !navigator.onLine) return;
+    api<{ match: MatchSnapshot }>('/matches/demo')
+      .then(({ match }) => useMatchStore.getState().refreshMatch(match))
+      .catch(() => {});
   };
 }
