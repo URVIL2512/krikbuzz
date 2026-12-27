@@ -17,7 +17,7 @@ interface HubClient {
   lastSeq: number;
   isLive: boolean;
   isAlive: boolean;
-  buffer: BallEvent[];
+  buffer: ServerEvent[];
 }
 
 export class MatchHub {
@@ -71,7 +71,13 @@ export class MatchHub {
       return;
     }
     const payload = JSON.stringify(event);
-    for (const client of this.clients) this.send(client, payload);
+    for (const client of this.clients) {
+      if (!client.isLive) {
+        if (client.buffer.length < MAX_REPLAY_BUFFER) client.buffer.push(event);
+      } else {
+        this.send(client, payload);
+      }
+    }
   }
 
   async syncTo(targetSeq: number): Promise<void> {
@@ -125,10 +131,14 @@ export class MatchHub {
 
       const buffered = client.buffer;
       client.buffer = [];
-      for (const ball of buffered) {
-        if (ball.seq !== client.lastSeq + 1) continue;
-        client.socket.send(JSON.stringify(ball));
-        client.lastSeq = ball.seq;
+      for (const event of buffered) {
+        if (event.type === 'ball') {
+          if (event.seq !== client.lastSeq + 1) continue;
+          client.socket.send(JSON.stringify(event));
+          client.lastSeq = event.seq;
+        } else {
+          client.socket.send(JSON.stringify(event));
+        }
       }
 
       if (client.lastSeq === this.latestSeq) {
