@@ -6,13 +6,28 @@ export function isPushSupported(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 }
 
+export function isIOS(): boolean {
+  return /iphone|ipad|ipod/i.test(navigator.userAgent);
+}
+
+export function isStandalone(): boolean {
+  return window.matchMedia('(display-mode: standalone)').matches || (navigator as unknown as { standalone?: boolean }).standalone === true;
+}
+
 function decodeKey(key: string): Uint8Array<ArrayBuffer> {
   const base64 = key.replace(/-/g, '+').replace(/_/g, '/');
   return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0));
 }
 
+const REGISTRATION_WAIT_MS = 5000;
+
 async function getRegistration(): Promise<ServiceWorkerRegistration | undefined> {
-  return navigator.serviceWorker.getRegistration();
+  const existing = await navigator.serviceWorker.getRegistration();
+  if (existing) return existing;
+  return Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), REGISTRATION_WAIT_MS)),
+  ]);
 }
 
 export async function getPushStatus(): Promise<PushStatus> {

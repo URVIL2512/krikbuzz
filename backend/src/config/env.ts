@@ -20,7 +20,7 @@ export const envSchema = z
     ),
     SIMULATION_INTERVAL_MS: z.preprocess(
       emptyToUndefined,
-      z.coerce.number().int().min(50).max(3000).default(2000),
+      z.coerce.number().int().min(50).max(60_000).default(2000),
     ),
     AI_PROVIDER: z.preprocess(
       emptyToUndefined,
