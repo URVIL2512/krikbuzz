@@ -19,7 +19,6 @@ interface MatchState {
   loadSnapshot: (match: MatchSnapshot, balls: BallEvent[]) => void;
   addBall: (ball: BallEvent) => void;
   addOlderBalls: (balls: BallEvent[]) => void;
-  updateScore: (match: MatchSnapshot, ballSeq: number) => void;
   updateCommentary: (event: CommentaryEvent) => void;
 }
 
@@ -42,7 +41,11 @@ export const useMatchStore = create<MatchState>((set) => ({
   addBall: (ball) =>
     set((state) =>
       ball.seq === state.lastSeq + 1
-        ? { balls: [ball, ...state.balls].slice(0, MAX_BALLS), lastSeq: ball.seq }
+        ? {
+            balls: [ball, ...state.balls].slice(0, MAX_BALLS),
+            lastSeq: ball.seq,
+            ...(ball.match ? { match: ball.match, isSavedCopy: false } : {}),
+          }
         : state,
     ),
   addOlderBalls: (older) =>
@@ -50,8 +53,6 @@ export const useMatchStore = create<MatchState>((set) => ({
       const oldest = state.balls.at(-1)?.seq ?? Number.POSITIVE_INFINITY;
       return { balls: [...state.balls, ...older.filter((ball) => ball.seq < oldest)] };
     }),
-  updateScore: (match, ballSeq) =>
-    set((state) => (ballSeq >= (state.match?.seq ?? 0) ? { match, isSavedCopy: false } : state)),
   updateCommentary: ({ ballSeq, text, source }) =>
     set((state) => ({
       balls: state.balls.map((ball) =>

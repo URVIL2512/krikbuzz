@@ -26,7 +26,6 @@ export class MatchFeed {
   private lastSavedAt = 0;
   private recovery: Promise<void> | null = null;
   private isRunning = false;
-  private pendingScore: { match: MatchSnapshot; ballSeq: number } | null = null;
 
   constructor(private readonly onEvent: EventListener) {}
 
@@ -80,7 +79,6 @@ export class MatchFeed {
         );
         if (!this.isRunning) return;
         store.loadSnapshot(match, balls);
-        this.pendingScore = null;
         this.lastSavedAt = 0;
         this.saveForOffline();
       } catch (error) {
@@ -140,26 +138,10 @@ export class MatchFeed {
         return;
       }
       store.addBall(event);
-      this.applyPendingScore();
-    }
-    if (event.type === 'score_update') {
-      if (event.ballSeq <= store.lastSeq) {
-        store.updateScore(event.match, event.ballSeq);
-        this.saveForOffline();
-      } else {
-        this.pendingScore = { match: event.match, ballSeq: event.ballSeq };
-      }
+      if (event.match) this.saveForOffline();
     }
     if (event.type === 'commentary') store.updateCommentary(event);
     this.onEvent(event);
-  }
-
-  private applyPendingScore(): void {
-    const pending = this.pendingScore;
-    if (!pending || pending.ballSeq > useMatchStore.getState().lastSeq) return;
-    useMatchStore.getState().updateScore(pending.match, pending.ballSeq);
-    this.pendingScore = null;
-    this.saveForOffline();
   }
 
   private recoverMissedBalls(): void {
@@ -168,7 +150,6 @@ export class MatchFeed {
     )
       .then(({ balls }) => {
         balls.forEach((ball) => useMatchStore.getState().addBall(ball));
-        this.applyPendingScore();
       })
       .catch(() => this.reconnectNow())
       .finally(() => {

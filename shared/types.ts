@@ -168,6 +168,7 @@ export interface BallEvent {
   commentary: string;
   commentarySource: TextSource;
   timestamp: string;
+  match?: MatchSnapshot;
 }
 
 export interface CommentaryEvent {
@@ -176,13 +177,6 @@ export interface CommentaryEvent {
   ballSeq: number;
   text: string;
   source: TextSource;
-}
-
-export interface ScoreUpdateEvent {
-  type: 'score_update';
-  matchId: string;
-  ballSeq: number;
-  match: MatchSnapshot;
 }
 
 export interface ChatMessageView {
@@ -267,7 +261,6 @@ export interface MatchResetEvent {
 export type ServerEvent =
   | BallEvent
   | CommentaryEvent
-  | ScoreUpdateEvent
   | ChatEvent
   | LeaderboardEvent
   | PredictionResultEvent

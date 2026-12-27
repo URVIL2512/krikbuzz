@@ -154,13 +154,7 @@ export class SimulatorService {
     if (ready.cycle !== previous.state.cycle) {
       bus.publish({ type: 'match_reset', matchId, cycle: ready.cycle });
     }
-    bus.publish(toBallEvent(delivery));
-    bus.publish({
-      type: 'score_update',
-      matchId,
-      ballSeq: seq,
-      match: snapshotOf(this.match),
-    });
+    bus.publish({ ...toBallEvent(delivery), match: snapshotOf(this.match) });
     if (applied.inningsEnded) this.publishInningsEnd(applied);
     this.options.onBallCommitted(applied, seq);
   }

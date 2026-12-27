@@ -50,10 +50,13 @@ describe('WebSocket feed', () => {
     expect(isConsecutive(client.seqs, client.seqs[0])).toBe(true);
   });
 
-  it('never gives other event types a top-level seq', async () => {
+  it('ball events carry the resulting match snapshot directly, and only ball has a top-level seq', async () => {
     const client = new FeedClient(feedUrl('matchId=demo'));
-    await vi.waitFor(() => expect(client.events.some((event) => event.type === 'score_update')).toBe(true));
+    const joinedAt = app.hub.currentSeq;
+    await waitForSeq(client, joinedAt + 3);
     await client.close();
+    expect(client.balls.length).toBeGreaterThan(0);
+    expect(client.balls.every((ball) => ball.match?.seq === ball.seq)).toBe(true);
     expect(client.events.filter((event) => event.type !== 'ball' && 'seq' in event)).toEqual([]);
   });
 
